@@ -5,6 +5,8 @@ const CONTENT_ROOT = "src/content";
 const GITHUB_RAW_BASE = `https://raw.githubusercontent.com/${CONTENT_REPO}/${CONTENT_BRANCH}/${CONTENT_ROOT}`;
 const GITHUB_API_BASE = `https://api.github.com/repos/${CONTENT_REPO}/contents/${CONTENT_ROOT}`;
 const LOCAL_CONTENT_GLOB = import.meta.glob("../content/**/*.json", { eager: true });
+// `npm run dev` reads src/content from disk; set VITE_CONTENT_SOURCE=github to preview the live content instead
+const USE_LOCAL_CONTENT = import.meta.env.DEV && import.meta.env.VITE_CONTENT_SOURCE !== "github";
 const FETCH_OPTIONS: RequestInit = {
   cache: "no-store",
   headers: {
@@ -129,6 +131,10 @@ async function fetchContentFile(path: string) {
 }
 
 export async function fetchJson(path: string) {
+  if (USE_LOCAL_CONTENT) {
+    return readLocalJson(path);
+  }
+
   try {
     return await fetchContentFile(path);
   } catch (error) {
@@ -185,6 +191,10 @@ async function getManifest() {
 }
 
 export async function fetchCollection(collectionName: string) {
+  if (USE_LOCAL_CONTENT) {
+    return listLocalCollectionFiles(collectionName).map(file => readLocalJson(`${collectionName}/${file}`));
+  }
+
   let files: string[] = [];
 
   try {

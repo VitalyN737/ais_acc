@@ -131,23 +131,44 @@ collections:
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Description", name: "description", widget: "text" }
 
-  - name: "media"
-    label: "Media"
+  # Media page: videos and audio share one folder, split by the hidden "type" field
+  - name: "media-video"
+    label: "Media: Video"
+    label_singular: "Video"
     folder: "src/content/media"
+    filter: { field: "type", value: "video" }
     create: true
     slug: "{{id}}"
     format: "json"
     extension: "json"
+    summary: "{{title}}"
     fields:
-      - { label: "ID", name: "id", widget: "string" }
-      - { label: "Type", name: "type", widget: "select", options: ["video", "audio"] }
+      - { label: "ID (used in the page address)", name: "id", widget: "string" }
+      - { label: "Type", name: "type", widget: "hidden", default: "video" }
       - { label: "Title", name: "title", widget: "string" }
-      - { label: "Subtitle", name: "subtitle", widget: "string", required: false }
-      - { label: "Image", name: "image", widget: "image", required: false }
-      - { label: "Duration", name: "duration", widget: "string", required: false }
-      - { label: "Video Embed URL (video only)", name: "videoUrl", widget: "string", required: false }
-      - { label: "Audio File (audio only)", name: "audioUrl", widget: "file", required: false }
-      - { label: "Body", name: "body", widget: "markdown" }
+      - { label: "Subtitle (e.g. venue)", name: "subtitle", widget: "string", required: false }
+      - { label: "YouTube Link", name: "videoUrl", widget: "string", hint: "Any YouTube link: youtube.com/watch?v=..., youtu.be/..., or an embed link" }
+      - { label: "Thumbnail", name: "image", widget: "image", required: false, hint: "Leave empty to use the YouTube preview image" }
+      - { label: "Description", name: "body", widget: "markdown", required: false }
+
+  - name: "media-audio"
+    label: "Media: Audio"
+    label_singular: "Audio"
+    folder: "src/content/media"
+    filter: { field: "type", value: "audio" }
+    create: true
+    slug: "{{id}}"
+    format: "json"
+    extension: "json"
+    summary: "{{title}}"
+    fields:
+      - { label: "ID (used in the page address)", name: "id", widget: "string" }
+      - { label: "Type", name: "type", widget: "hidden", default: "audio" }
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Subtitle (e.g. album or venue)", name: "subtitle", widget: "string", required: false }
+      - { label: "Audio File", name: "audioUrl", widget: "file", hint: "Upload an MP3 or paste a link to the file" }
+      - { label: "Duration (shown in the list, e.g. 04:32)", name: "duration", widget: "string", required: false }
+      - { label: "Description", name: "body", widget: "markdown", required: false }
 
   - name: "repertoire"
     label: "Repertoire"

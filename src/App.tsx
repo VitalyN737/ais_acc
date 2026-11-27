@@ -426,6 +426,19 @@ const Gallery = () => {
   );
 };
 
+// Accepts ordinary YouTube links (watch, youtu.be, shorts, live) as well as embed URLs
+const youtubeId = (url?: string) =>
+  String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|shorts\/|live\/|watch\?(?:.*&)?v=))([\w-]{11})/)?.[1] || "";
+const videoEmbedUrl = (url?: string) => {
+  const id = youtubeId(url);
+  return id ? `https://www.youtube.com/embed/${id}` : url || "";
+};
+// Uploaded thumbnail first, then the YouTube preview image
+const videoThumbnail = (item: { image?: string; videoUrl?: string }) => {
+  const id = youtubeId(item.videoUrl);
+  return item.image || (id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "");
+};
+
 const Media = () => {
   const { mediaItems, site } = useData();
   return (
@@ -441,7 +454,7 @@ const Media = () => {
             {mediaItems.filter(m => m.type === "video").map(video => (
               <Link key={video.id} to={`/media/${video.id}`}>
               <div className="aspect-video glass rounded-[2rem] overflow-hidden relative group cursor-pointer border border-white/10">
-                <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${video.image}')` }}></div>
+                <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${videoThumbnail(video)}')` }}></div>
                 <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 group-hover:backdrop-blur-[2px] transition-all flex items-center justify-center">
                   <div className="size-20 rounded-full bg-primary/90 text-white flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform border border-white/20">
                     <PlayCircle className="size-10" />
@@ -1087,53 +1100,47 @@ const MediaDetail = () => {
           <ArrowRight className="size-4 rotate-180" /> {site.media.back}
         </Link>
         <div className="glass-card rounded-[3rem] overflow-hidden border border-white/10">
-          {item.type === "video" ? (
+          {item.type === "video" && (
             <div className="aspect-video bg-slate-900 flex items-center justify-center relative">
               {item.videoUrl ? (
                 <iframe
-                  src={item.videoUrl}
+                  src={videoEmbedUrl(item.videoUrl)}
                   className="w-full h-full border-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 ></iframe>
               ) : (
                 <>
-                  <div className="absolute inset-0 bg-cover bg-center opacity-40" style={{ backgroundImage: `url('${item.image}')` }}></div>
+                  <div className="absolute inset-0 bg-cover bg-center opacity-40" style={{ backgroundImage: `url('${videoThumbnail(item)}')` }}></div>
                   <div className="size-24 rounded-full bg-primary text-white flex items-center justify-center shadow-2xl relative z-10">
                     <PlayCircle className="size-12" />
                   </div>
                 </>
               )}
             </div>
-          ) : (
-            <div className="h-64 bg-gradient-to-r from-primary/20 to-blue-900/20 flex items-center justify-center">
-              <Music className="text-primary size-32 opacity-20" />
-            </div>
           )}
           <div className="p-10 md:p-16">
             <span className="primary-text-color font-bold uppercase tracking-[0.3em] text-sm mb-4 block">{item.type === "video" ? site.media.videoLabel : site.media.audioLabel}</span>
             <h1 className="text-4xl md:text-6xl font-black tracking-tight mb-4">{item.title}</h1>
             {item.subtitle && <p className="text-xl text-slate-400 mb-8">{item.subtitle}</p>}
-            {item.duration && <p className="text-slate-500 font-mono mb-8">{site.media.durationLabel}: {item.duration}</p>}
-            
-            <div className="text-slate-300 leading-relaxed markdown-body mb-10">
-              <Markdown>{item.body}</Markdown>
-            </div>
+            {/* The audio player shows the length itself */}
+            {item.duration && !item.audioUrl && <p className="text-slate-500 font-mono mb-8">{site.media.durationLabel}: {item.duration}</p>}
 
-            {item.type === "audio" && (
-              <div className="p-8 glass rounded-2xl border border-white/5">
+            {item.type === "audio" && item.audioUrl && (
+              <div className="p-8 glass rounded-2xl border border-white/5 mb-10">
                 <div className="flex items-center gap-4 mb-6">
                   <div className="size-2 bg-primary rounded-full animate-pulse"></div>
                   <span className="text-sm font-bold uppercase tracking-widest">{site.media.nowPlaying}</span>
                 </div>
-                {item.audioUrl && (
-                  <audio controls className="w-full accent-primary">
-                    <source src={item.audioUrl} type="audio/mpeg" />
-                    {site.media.audioUnsupported}
-                  </audio>
-                )}
+                <audio controls src={item.audioUrl} className="w-full accent-primary">
+                  {site.media.audioUnsupported}
+                </audio>
               </div>
             )}
+
+            <div className="text-slate-300 leading-relaxed markdown-body">
+              <Markdown>{item.body}</Markdown>
+            </div>
           </div>
         </div>
       </div>
