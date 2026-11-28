@@ -186,6 +186,8 @@ collections:
       - { label: "Description", name: "description", widget: "wysiwyg" }
       - { label: "Image", name: "image", widget: "image" }
       - { label: "Featured", name: "featured", widget: "boolean" }
+      - { label: "Buy Link (URL)", name: "buyLink", widget: "string", required: false, hint: "Ссылка для кнопки Buy. Пусто — кнопка скрыта." }
+      - { label: "Stream Link (URL)", name: "streamLink", widget: "string", required: false, hint: "Ссылка для кнопки Stream. Пусто — кнопка скрыта." }
       - { label: "Body", name: "body", widget: "wysiwyg" }
       - label: "Tracks"
         name: "tracks"
@@ -206,6 +208,8 @@ collections:
       - { label: "Description", name: "description", widget: "wysiwyg" }
       - { label: "Image", name: "image", widget: "image" }
       - { label: "Featured", name: "featured", widget: "boolean" }
+      - { label: "Buy Link (URL)", name: "buyLink", widget: "string", required: false, hint: "Ссылка для кнопки Buy. Пусто — кнопка скрыта." }
+      - { label: "More Details Link (URL)", name: "detailsLink", widget: "string", required: false, hint: "Ссылка для кнопки More Details на странице книги. Пусто — кнопка скрыта." }
       - { label: "Body", name: "body", widget: "wysiwyg" }
       - label: "Contents"
         name: "contents"

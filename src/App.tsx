@@ -50,6 +50,18 @@ const sanitizeHtml = (html: string, inLink: boolean) => {
   return inLink ? clean.replace(/<a\b[^>]*>/gi, "<span>").replace(/<\/a>/gi, "</span>") : clean;
 };
 
+// External link buttons (Buy, Stream...). Inside a card that is itself a <Link>, a nested <a> is invalid,
+// so the button opens the URL from a click handler instead. Without a URL the button is not shown.
+const ExternalButton = ({ href, className, children, inCard = false }: { href?: string; className: string; children: React.ReactNode; inCard?: boolean }) => {
+  const url = href?.trim();
+  if (!url) return null;
+  if (inCard) {
+    const open = (e: React.SyntheticEvent) => { e.preventDefault(); e.stopPropagation(); window.open(url, "_blank", "noopener,noreferrer"); };
+    return <span role="link" tabIndex={0} className={`${className} cursor-pointer`} onClick={open} onKeyDown={(e) => { if (e.key === "Enter") open(e); }}>{children}</span>;
+  }
+  return <a href={url} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>;
+};
+
 const RichText = ({ text, className = "", inLink = false }: { text?: string | string[]; className?: string; inLink?: boolean }) => {
   const source = Array.isArray(text) ? text.join("\n\n") : text;
   if (!source) return null;
@@ -551,12 +563,12 @@ const CD = () => {
                 <h3 className="text-3xl font-black group-hover:primary-text-color transition-colors">{cd.title}</h3>
                 <RichText inLink className="text-slate-400 markdown-compact" text={cd.description} />
                 <div className="flex flex-wrap justify-center md:justify-start gap-3 mt-4">
-                  <div className="px-6 py-2 rounded-lg bg-primary text-white text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                  <ExternalButton inCard href={cd.buyLink} className="px-6 py-2 rounded-lg bg-primary text-white text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:brightness-125 transition-all">
                     {site.cd.buy} <ExternalLink className="size-3" />
-                  </div>
-                  <div className="px-6 py-2 rounded-lg glass text-xs font-bold uppercase tracking-widest">
+                  </ExternalButton>
+                  <ExternalButton inCard href={cd.streamLink} className="px-6 py-2 rounded-lg glass text-xs font-bold uppercase tracking-widest hover:bg-white/10 transition-all">
                     {site.cd.stream}
-                  </div>
+                  </ExternalButton>
                 </div>
               </div>
             </div>
@@ -608,9 +620,9 @@ const Books = () => {
                 <h3 className="text-3xl font-black group-hover:primary-text-color transition-colors">{book.title}</h3>
                 <RichText inLink className="text-slate-400 markdown-compact" text={book.description} />
                 <div className="flex flex-wrap justify-center md:justify-start gap-3 mt-4">
-                  <div className="px-6 py-2 rounded-lg bg-primary text-white text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                  <ExternalButton inCard href={book.buyLink} className="px-6 py-2 rounded-lg bg-primary text-white text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:brightness-125 transition-all">
                     {site.books.buy} <ExternalLink className="size-3" />
-                  </div>
+                  </ExternalButton>
                   <div className="px-6 py-2 rounded-lg glass text-xs font-bold uppercase tracking-widest">
                     {site.books.details}
                   </div>
@@ -967,12 +979,12 @@ const CDDetail = () => {
               <h1 className="text-5xl md:text-7xl font-black tracking-tight mb-6 leading-tight">{cd.title}</h1>
               <RichText className="text-xl text-slate-400 mb-8 leading-relaxed markdown-compact" text={cd.description} />
               <div className="flex flex-wrap justify-center md:justify-start gap-4">
-                <button className="px-10 py-4 bg-primary text-white font-bold rounded-xl shadow-xl shadow-primary/30 hover:-translate-y-1 transition-all flex items-center gap-2">
+                <ExternalButton href={cd.buyLink} className="px-10 py-4 bg-primary text-white font-bold rounded-xl shadow-xl shadow-primary/30 hover:-translate-y-1 transition-all flex items-center gap-2">
                   {site.cd.buyDetail} <ExternalLink className="size-4" />
-                </button>
-                <button className="px-10 py-4 glass text-white font-bold rounded-xl hover:bg-white/10 transition-all">
+                </ExternalButton>
+                <ExternalButton href={cd.streamLink} className="px-10 py-4 glass text-white font-bold rounded-xl hover:bg-white/10 transition-all">
                   {site.cd.streamDetail}
-                </button>
+                </ExternalButton>
               </div>
             </div>
           </div>
@@ -1034,12 +1046,12 @@ const BookDetail = () => {
               <h1 className="text-5xl md:text-7xl font-black tracking-tight mb-6 leading-tight">{book.title}</h1>
               <RichText className="text-xl text-slate-400 mb-8 leading-relaxed markdown-compact" text={book.description} />
               <div className="flex flex-wrap justify-center md:justify-start gap-4">
-                <button className="px-10 py-4 bg-primary text-white font-bold rounded-xl shadow-xl shadow-primary/30 hover:-translate-y-1 transition-all flex items-center gap-2">
+                <ExternalButton href={book.buyLink} className="px-10 py-4 bg-primary text-white font-bold rounded-xl shadow-xl shadow-primary/30 hover:-translate-y-1 transition-all flex items-center gap-2">
                   {site.books.buyDetail} <ExternalLink className="size-4" />
-                </button>
-                <button className="px-10 py-4 glass text-white font-bold rounded-xl hover:bg-white/10 transition-all">
+                </ExternalButton>
+                <ExternalButton href={book.detailsLink} className="px-10 py-4 glass text-white font-bold rounded-xl hover:bg-white/10 transition-all">
                   {site.books.moreDetails}
-                </button>
+                </ExternalButton>
               </div>
             </div>
           </div>
