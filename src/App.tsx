@@ -34,6 +34,7 @@ import {
 import { HashRouter, Routes, Route, Link, useLocation, useParams } from "react-router-dom";
 import React, { useState, useEffect, createContext, useContext } from "react";
 import Markdown from "react-markdown";
+import DOMPurify from "dompurify";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
 import remarkSveltiaBlocks from "./services/remarkSveltiaBlocks";
@@ -41,16 +42,28 @@ import { fetchJson, fetchCollection } from "./services/dataService";
 
 const markdownPlugins = [remarkGfm, remarkBreaks, remarkSveltiaBlocks];
 
-// Formatted text from Sveltia's Markdown editor. Inside a clickable card (inLink) links render as plain text,
-// because a link can't sit inside another link.
-const RichText = ({ text, className = "", inLink = false }: { text?: string; className?: string; inLink?: boolean }) =>
-  text ? (
+// Text from Sveltia: HTML from the "wysiwyg" editor (sanitized), or older Markdown values.
+const isHtml = (text: string) => /^\s*</.test(text) && /<\/?[a-z][\s\S]*>/i.test(text);
+const sanitizeHtml = (html: string, inLink: boolean) => {
+  const clean = DOMPurify.sanitize(html, { ADD_ATTR: ["target"] });
+  // A link can't sit inside another link (clickable cards)
+  return inLink ? clean.replace(/<a\b[^>]*>/gi, "<span>").replace(/<\/a>/gi, "</span>") : clean;
+};
+
+const RichText = ({ text, className = "", inLink = false }: { text?: string | string[]; className?: string; inLink?: boolean }) => {
+  const source = Array.isArray(text) ? text.join("\n\n") : text;
+  if (!source) return null;
+  if (isHtml(source)) {
+    return <div className={`markdown-body ${className}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(source, inLink) }} />;
+  }
+  return (
     <div className={`markdown-body ${className}`}>
       <Markdown remarkPlugins={markdownPlugins} components={inLink ? { a: ({ children }) => <span>{children}</span> } : undefined}>
-        {text}
+        {source}
       </Markdown>
     </div>
-  ) : null;
+  );
+};
 
 // Initial placeholders to prevent crashes before fetch
 const initialHome = {
@@ -392,9 +405,7 @@ const Profile = () => {
           {profileData.title && (
             <p className="text-2xl primary-text-color font-semibold mb-6">{profileData.title}</p>
           )}
-          <div className="markdown-body text-lg text-slate-300 leading-relaxed">
-            <Markdown remarkPlugins={markdownPlugins}>{Array.isArray(profileData.bio) ? profileData.bio.join("\n\n") : profileData.bio}</Markdown>
-          </div>
+          <RichText className="text-lg text-slate-300 leading-relaxed" text={Array.isArray(profileData.bio) ? profileData.bio.join("\n\n") : profileData.bio} />
         </div>
       </div>
       <div className="relative">
@@ -840,9 +851,7 @@ const NewsDetail = () => {
             </div>
             <div className="text-lg text-slate-300 leading-relaxed space-y-6">
               <RichText className="text-xl text-white font-medium italic markdown-compact" text={item.description} />
-              <div className="markdown-body">
-                <Markdown remarkPlugins={markdownPlugins}>{item.body}</Markdown>
-              </div>
+              <RichText className="" text={item.body} />
             </div>
           </div>
         </div>
@@ -924,9 +933,7 @@ const PerformanceDetail = () => {
 
           <div className="space-y-6">
             <h3 className="text-2xl font-bold border-b border-white/5 pb-4">{site.performanceDetail.aboutTitle}</h3>
-            <div className="text-slate-300 leading-relaxed markdown-body">
-              <Markdown remarkPlugins={markdownPlugins}>{perf.body}</Markdown>
-            </div>
+            <RichText className="text-slate-300 leading-relaxed" text={perf.body} />
           </div>
         </div>
       </div>
@@ -973,9 +980,7 @@ const CDDetail = () => {
           <div className="space-y-12">
             <section>
               <h3 className="text-3xl font-bold border-b border-white/5 pb-6 mb-6">{site.cd.aboutTitle}</h3>
-              <div className="text-slate-300 leading-relaxed markdown-body">
-                <Markdown remarkPlugins={markdownPlugins}>{cd.body}</Markdown>
-              </div>
+              <RichText className="text-slate-300 leading-relaxed" text={cd.body} />
             </section>
 
             {cd.tracks && cd.tracks.length > 0 && (
@@ -1042,9 +1047,7 @@ const BookDetail = () => {
           <div className="space-y-12">
             <section>
               <h3 className="text-3xl font-bold border-b border-white/5 pb-6 mb-6">{site.books.aboutTitle}</h3>
-              <div className="text-slate-300 leading-relaxed markdown-body">
-                <Markdown remarkPlugins={markdownPlugins}>{book.body}</Markdown>
-              </div>
+              <RichText className="text-slate-300 leading-relaxed" text={book.body} />
             </section>
 
             {book.contents && book.contents.length > 0 && (
@@ -1149,9 +1152,7 @@ const MediaDetail = () => {
               </div>
             )}
 
-            <div className="text-slate-300 leading-relaxed markdown-body">
-              <Markdown remarkPlugins={markdownPlugins}>{item.body}</Markdown>
-            </div>
+            <RichText className="text-slate-300 leading-relaxed" text={item.body} />
           </div>
         </div>
       </div>
@@ -1182,9 +1183,7 @@ const RepertoireDetail = () => {
           <div className="space-y-12">
             <section>
               <h3 className="text-2xl font-bold border-b border-white/5 pb-4 mb-6">{site.repertoire.aboutTitle}</h3>
-              <div className="text-lg text-slate-300 leading-relaxed markdown-body">
-                <Markdown remarkPlugins={markdownPlugins}>{item.body}</Markdown>
-              </div>
+              <RichText className="text-lg text-slate-300 leading-relaxed" text={item.body} />
             </section>
             
             {(item.firstPerformance || item.notableProduction) && (

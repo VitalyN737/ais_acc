@@ -26,7 +26,7 @@ collections:
               - { label: "Welcome Text", name: "welcomeText", widget: "string" }
               - { label: "First Name", name: "firstName", widget: "string" }
               - { label: "Last Name", name: "lastName", widget: "string" }
-              - { label: "Description", name: "description", widget: "markdown" }
+              - { label: "Description", name: "description", widget: "wysiwyg" }
               - { label: "Image", name: "image", widget: "image" }
               - { label: "Operatic Roles Count", name: "operaticRolesCount", widget: "string" }
           - name: "labels"
@@ -52,7 +52,7 @@ collections:
           - { label: "Title", name: "title", widget: "string" }
           - label: "Biography"
             name: "bio"
-            widget: "markdown"
+            widget: "wysiwyg"
           - { label: "Profile Image", name: "image", widget: "image" }
 
   - name: "news"
@@ -67,9 +67,9 @@ collections:
       - { label: "Date", name: "date", widget: "datetime", time_format: false, format: "YYYY-MM-DD" }
       - { label: "Category", name: "category", widget: "string" }
       - { label: "Title", name: "title", widget: "string" }
-      - { label: "Description", name: "description", widget: "markdown" }
+      - { label: "Description", name: "description", widget: "wysiwyg" }
       - { label: "Read Time (e.g. 5 min read)", name: "readTime", widget: "string", required: false }
-      - { label: "Body", name: "body", widget: "markdown" }
+      - { label: "Body", name: "body", widget: "wysiwyg" }
 
   - name: "performances"
     label: "Performances"
@@ -101,7 +101,7 @@ collections:
           - { label: "Seat / Ticket Type", name: "label", widget: "string" }
           - { label: "Price", name: "price", widget: "string" }
       - { label: "Ticket Booking URL", name: "ticketUrl", widget: "string", required: false }
-      - { label: "Body", name: "body", widget: "markdown" }
+      - { label: "Body", name: "body", widget: "wysiwyg" }
 
   - name: "gallery"
     label: "Gallery"
@@ -114,7 +114,7 @@ collections:
       - { label: "ID", name: "id", widget: "string" }
       - { label: "Image", name: "image", widget: "image" }
       - { label: "Title", name: "title", widget: "string" }
-      - { label: "Description", name: "description", widget: "markdown" }
+      - { label: "Description", name: "description", widget: "wysiwyg" }
 
   # Media page: videos and audio share one folder, split by the hidden "type" field
   - name: "media-video"
@@ -134,7 +134,7 @@ collections:
       - { label: "Subtitle (e.g. venue)", name: "subtitle", widget: "string", required: false }
       - { label: "YouTube Link", name: "videoUrl", widget: "string", hint: "Any YouTube link: youtube.com/watch?v=..., youtu.be/..., or an embed link" }
       - { label: "Thumbnail", name: "image", widget: "image", required: false, hint: "Leave empty to use the YouTube preview image" }
-      - { label: "Description", name: "body", widget: "markdown", required: false }
+      - { label: "Description", name: "body", widget: "wysiwyg", required: false }
 
   - name: "media-audio"
     label: "Media: Audio"
@@ -153,7 +153,7 @@ collections:
       - { label: "Subtitle (e.g. album or venue)", name: "subtitle", widget: "string", required: false }
       - { label: "Audio File", name: "audioUrl", widget: "file", hint: "Upload an MP3 or paste a link to the file" }
       - { label: "Duration (shown in the list, e.g. 04:32)", name: "duration", widget: "string", required: false }
-      - { label: "Description", name: "body", widget: "markdown", required: false }
+      - { label: "Description", name: "body", widget: "wysiwyg", required: false }
 
   - name: "repertoire"
     label: "Repertoire"
@@ -170,7 +170,7 @@ collections:
       - { label: "Type", name: "type", widget: "select", options: ["opera", "concert"] }
       - { label: "First Performance", name: "firstPerformance", widget: "string", required: false }
       - { label: "Notable Production", name: "notableProduction", widget: "string", required: false }
-      - { label: "Body", name: "body", widget: "markdown" }
+      - { label: "Body", name: "body", widget: "wysiwyg" }
 
   - name: "cds"
     label: "CDs"
@@ -183,10 +183,10 @@ collections:
       - { label: "ID", name: "id", widget: "string" }
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Year", name: "year", widget: "string" }
-      - { label: "Description", name: "description", widget: "markdown" }
+      - { label: "Description", name: "description", widget: "wysiwyg" }
       - { label: "Image", name: "image", widget: "image" }
       - { label: "Featured", name: "featured", widget: "boolean" }
-      - { label: "Body", name: "body", widget: "markdown" }
+      - { label: "Body", name: "body", widget: "wysiwyg" }
       - label: "Tracks"
         name: "tracks"
         widget: "list"
@@ -203,10 +203,10 @@ collections:
       - { label: "ID", name: "id", widget: "string" }
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Year", name: "year", widget: "string" }
-      - { label: "Description", name: "description", widget: "markdown" }
+      - { label: "Description", name: "description", widget: "wysiwyg" }
       - { label: "Image", name: "image", widget: "image" }
       - { label: "Featured", name: "featured", widget: "boolean" }
-      - { label: "Body", name: "body", widget: "markdown" }
+      - { label: "Body", name: "body", widget: "wysiwyg" }
       - label: "Contents"
         name: "contents"
         widget: "list"
@@ -221,7 +221,7 @@ collections:
         name: "contact"
         fields:
           - { label: "Title", name: "title", widget: "string" }
-          - { label: "Description", name: "description", widget: "markdown" }
+          - { label: "Description", name: "description", widget: "wysiwyg" }
           - name: "management"
             label: "Management"
             widget: "object"
