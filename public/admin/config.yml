@@ -26,7 +26,7 @@ collections:
               - { label: "Welcome Text", name: "welcomeText", widget: "string" }
               - { label: "First Name", name: "firstName", widget: "string" }
               - { label: "Last Name", name: "lastName", widget: "string" }
-              - { label: "Description", name: "description", widget: "text" }
+              - { label: "Description", name: "description", widget: "markdown" }
               - { label: "Image", name: "image", widget: "image" }
               - { label: "Operatic Roles Count", name: "operaticRolesCount", widget: "string" }
           - name: "labels"
@@ -53,21 +53,6 @@ collections:
           - label: "Biography"
             name: "bio"
             widget: "markdown"
-            buttons:
-              - bold
-              - italic
-              - code
-              - link
-              - heading-one
-              - heading-two
-              - heading-three
-              - quote
-              - bulleted-list
-              - numbered-list
-            editor_components:
-              - code-block
-              - image
-              - table
           - { label: "Profile Image", name: "image", widget: "image" }
 
   - name: "news"
@@ -82,7 +67,7 @@ collections:
       - { label: "Date", name: "date", widget: "datetime", time_format: false, format: "YYYY-MM-DD" }
       - { label: "Category", name: "category", widget: "string" }
       - { label: "Title", name: "title", widget: "string" }
-      - { label: "Description", name: "description", widget: "text" }
+      - { label: "Description", name: "description", widget: "markdown" }
       - { label: "Read Time (e.g. 5 min read)", name: "readTime", widget: "string", required: false }
       - { label: "Body", name: "body", widget: "markdown" }
 
@@ -129,7 +114,7 @@ collections:
       - { label: "ID", name: "id", widget: "string" }
       - { label: "Image", name: "image", widget: "image" }
       - { label: "Title", name: "title", widget: "string" }
-      - { label: "Description", name: "description", widget: "text" }
+      - { label: "Description", name: "description", widget: "markdown" }
 
   # Media page: videos and audio share one folder, split by the hidden "type" field
   - name: "media-video"
@@ -198,7 +183,7 @@ collections:
       - { label: "ID", name: "id", widget: "string" }
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Year", name: "year", widget: "string" }
-      - { label: "Description", name: "description", widget: "text" }
+      - { label: "Description", name: "description", widget: "markdown" }
       - { label: "Image", name: "image", widget: "image" }
       - { label: "Featured", name: "featured", widget: "boolean" }
       - { label: "Body", name: "body", widget: "markdown" }
@@ -218,7 +203,7 @@ collections:
       - { label: "ID", name: "id", widget: "string" }
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Year", name: "year", widget: "string" }
-      - { label: "Description", name: "description", widget: "text" }
+      - { label: "Description", name: "description", widget: "markdown" }
       - { label: "Image", name: "image", widget: "image" }
       - { label: "Featured", name: "featured", widget: "boolean" }
       - { label: "Body", name: "body", widget: "markdown" }
@@ -236,7 +221,7 @@ collections:
         name: "contact"
         fields:
           - { label: "Title", name: "title", widget: "string" }
-          - { label: "Description", name: "description", widget: "text" }
+          - { label: "Description", name: "description", widget: "markdown" }
           - name: "management"
             label: "Management"
             widget: "object"

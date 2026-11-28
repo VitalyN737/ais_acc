@@ -35,7 +35,22 @@ import { HashRouter, Routes, Route, Link, useLocation, useParams } from "react-r
 import React, { useState, useEffect, createContext, useContext } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
+import remarkSveltiaBlocks from "./services/remarkSveltiaBlocks";
 import { fetchJson, fetchCollection } from "./services/dataService";
+
+const markdownPlugins = [remarkGfm, remarkBreaks, remarkSveltiaBlocks];
+
+// Formatted text from Sveltia's Markdown editor. Inside a clickable card (inLink) links render as plain text,
+// because a link can't sit inside another link.
+const RichText = ({ text, className = "", inLink = false }: { text?: string; className?: string; inLink?: boolean }) =>
+  text ? (
+    <div className={`markdown-body ${className}`}>
+      <Markdown remarkPlugins={markdownPlugins} components={inLink ? { a: ({ children }) => <span>{children}</span> } : undefined}>
+        {text}
+      </Markdown>
+    </div>
+  ) : null;
 
 // Initial placeholders to prevent crashes before fetch
 const initialHome = {
@@ -175,9 +190,7 @@ const Home = () => {
             <span className="hero-name-gradient">{homeData.hero.lastName}</span>
           </h1>
         </div>
-        <p className="text-lg text-slate-400 max-w-xl leading-relaxed">
-          {homeData.hero.description}
-        </p>
+        <RichText className="text-lg text-slate-400 max-w-xl leading-relaxed markdown-compact" text={homeData.hero.description} />
         
         <div className="flex flex-wrap gap-4 mt-4">
           <Link to="/schedule" className="flex items-center gap-2 px-8 py-4 rounded-xl bg-primary text-white font-bold text-lg shadow-xl shadow-primary/40 hover:-translate-y-1 transition-all group">
@@ -278,7 +291,7 @@ const Home = () => {
               <div className="p-6">
               <span className="text-[10px] font-bold primary-text-color uppercase tracking-[0.2em] mb-2 block">{item.category}</span>
               <h3 className="text-xl font-bold mb-2 group-hover:primary-text-color transition-colors">{item.title}</h3>
-                <p className="text-slate-400 text-sm line-clamp-2">{item.description}</p>
+                <RichText inLink className="text-slate-400 text-sm line-clamp-2 markdown-compact" text={item.description} />
               </div>
             </motion.div>
           </Link>
@@ -353,7 +366,7 @@ const News = () => {
                   <span className="text-xs text-slate-500">{formatNewsDate(item.date)}</span>
                 </div>
                 <h3 className="text-2xl font-bold mb-4 leading-tight group-hover:primary-text-color transition-colors">{item.title}</h3>
-                <p className="text-slate-400 leading-relaxed mb-6">{item.description}</p>
+                <RichText inLink className="text-slate-400 leading-relaxed mb-6 markdown-compact" text={item.description} />
                 <div className="flex items-center gap-2 primary-text-color font-bold uppercase text-xs tracking-widest group/btn">
                   {site.news.readMore} <ArrowRight className="size-4 group-hover/btn:translate-x-1 transition-transform" />
                 </div>
@@ -379,8 +392,8 @@ const Profile = () => {
           {profileData.title && (
             <p className="text-2xl primary-text-color font-semibold mb-6">{profileData.title}</p>
           )}
-          <div className="overflow-x-auto text-lg text-slate-300 leading-relaxed [&_h1]:mt-8 [&_h1]:mb-4 [&_h1]:text-4xl [&_h1]:font-black [&_h2]:mt-7 [&_h2]:mb-3 [&_h2]:text-3xl [&_h2]:font-bold [&_h3]:mt-6 [&_h3]:mb-3 [&_h3]:text-2xl [&_h3]:font-bold [&_h4]:mt-5 [&_h4]:mb-2 [&_h4]:text-xl [&_h4]:font-bold [&_h5]:mt-4 [&_h5]:mb-2 [&_h5]:font-bold [&_h6]:mt-4 [&_h6]:mb-2 [&_h6]:font-bold [&_p]:mb-6 [&_a]:text-primary [&_a]:underline [&_ul]:mb-6 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-2 [&_blockquote]:mb-6 [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_img]:my-6 [&_img]:rounded-2xl [&_table]:mb-6 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-white/20 [&_th]:bg-white/10 [&_th]:p-3 [&_th]:text-left [&_td]:border [&_td]:border-white/20 [&_td]:p-3">
-            <Markdown remarkPlugins={[remarkGfm]}>{Array.isArray(profileData.bio) ? profileData.bio.join("\n\n") : profileData.bio}</Markdown>
+          <div className="markdown-body text-lg text-slate-300 leading-relaxed">
+            <Markdown remarkPlugins={markdownPlugins}>{Array.isArray(profileData.bio) ? profileData.bio.join("\n\n") : profileData.bio}</Markdown>
           </div>
         </div>
       </div>
@@ -525,7 +538,7 @@ const CD = () => {
               <div className="flex flex-col gap-4 flex-1 text-center md:text-left">
                 <span className="primary-text-color font-bold uppercase tracking-widest text-xs">{site.cd.featuredLabel}</span>
                 <h3 className="text-3xl font-black group-hover:primary-text-color transition-colors">{cd.title}</h3>
-                <p className="text-slate-400">{cd.description}</p>
+                <RichText inLink className="text-slate-400 markdown-compact" text={cd.description} />
                 <div className="flex flex-wrap justify-center md:justify-start gap-3 mt-4">
                   <div className="px-6 py-2 rounded-lg bg-primary text-white text-xs font-bold uppercase tracking-widest flex items-center gap-2">
                     {site.cd.buy} <ExternalLink className="size-3" />
@@ -582,7 +595,7 @@ const Books = () => {
               <div className="flex flex-col gap-4 flex-1 text-center md:text-left">
                 <span className="primary-text-color font-bold uppercase tracking-widest text-xs">{site.books.featuredLabel}</span>
                 <h3 className="text-3xl font-black group-hover:primary-text-color transition-colors">{book.title}</h3>
-                <p className="text-slate-400">{book.description}</p>
+                <RichText inLink className="text-slate-400 markdown-compact" text={book.description} />
                 <div className="flex flex-wrap justify-center md:justify-start gap-3 mt-4">
                   <div className="px-6 py-2 rounded-lg bg-primary text-white text-xs font-bold uppercase tracking-widest flex items-center gap-2">
                     {site.books.buy} <ExternalLink className="size-3" />
@@ -711,9 +724,7 @@ const Contact = () => {
         <div>
           <span className="primary-text-color font-bold tracking-[0.3em] uppercase text-sm mb-2 block">{site.contact.label}</span>
           <h2 className="text-5xl font-black tracking-tight mb-6">{contactData.title}</h2>
-          <p className="text-lg text-slate-400 leading-relaxed">
-            {contactData.description}
-          </p>
+          <RichText className="text-lg text-slate-400 leading-relaxed markdown-compact" text={contactData.description} />
         </div>
 
         <div className="flex flex-col gap-6">
@@ -828,9 +839,9 @@ const NewsDetail = () => {
               </div>
             </div>
             <div className="text-lg text-slate-300 leading-relaxed space-y-6">
-              <p className="text-xl text-white font-medium italic">{item.description}</p>
+              <RichText className="text-xl text-white font-medium italic markdown-compact" text={item.description} />
               <div className="markdown-body">
-                <Markdown>{item.body}</Markdown>
+                <Markdown remarkPlugins={markdownPlugins}>{item.body}</Markdown>
               </div>
             </div>
           </div>
@@ -914,7 +925,7 @@ const PerformanceDetail = () => {
           <div className="space-y-6">
             <h3 className="text-2xl font-bold border-b border-white/5 pb-4">{site.performanceDetail.aboutTitle}</h3>
             <div className="text-slate-300 leading-relaxed markdown-body">
-              <Markdown>{perf.body}</Markdown>
+              <Markdown remarkPlugins={markdownPlugins}>{perf.body}</Markdown>
             </div>
           </div>
         </div>
@@ -947,7 +958,7 @@ const CDDetail = () => {
             <div className="flex-1 text-center md:text-left">
               <span className="primary-text-color font-bold uppercase tracking-[0.3em] text-sm mb-4 block">{cd.year} {site.cd.releaseSuffix}</span>
               <h1 className="text-5xl md:text-7xl font-black tracking-tight mb-6 leading-tight">{cd.title}</h1>
-              <p className="text-xl text-slate-400 mb-8 leading-relaxed">{cd.description}</p>
+              <RichText className="text-xl text-slate-400 mb-8 leading-relaxed markdown-compact" text={cd.description} />
               <div className="flex flex-wrap justify-center md:justify-start gap-4">
                 <button className="px-10 py-4 bg-primary text-white font-bold rounded-xl shadow-xl shadow-primary/30 hover:-translate-y-1 transition-all flex items-center gap-2">
                   {site.cd.buyDetail} <ExternalLink className="size-4" />
@@ -963,7 +974,7 @@ const CDDetail = () => {
             <section>
               <h3 className="text-3xl font-bold border-b border-white/5 pb-6 mb-6">{site.cd.aboutTitle}</h3>
               <div className="text-slate-300 leading-relaxed markdown-body">
-                <Markdown>{cd.body}</Markdown>
+                <Markdown remarkPlugins={markdownPlugins}>{cd.body}</Markdown>
               </div>
             </section>
 
@@ -1016,7 +1027,7 @@ const BookDetail = () => {
             <div className="flex-1 text-center md:text-left">
               <span className="primary-text-color font-bold uppercase tracking-[0.3em] text-sm mb-4 block">{book.year}</span>
               <h1 className="text-5xl md:text-7xl font-black tracking-tight mb-6 leading-tight">{book.title}</h1>
-              <p className="text-xl text-slate-400 mb-8 leading-relaxed">{book.description}</p>
+              <RichText className="text-xl text-slate-400 mb-8 leading-relaxed markdown-compact" text={book.description} />
               <div className="flex flex-wrap justify-center md:justify-start gap-4">
                 <button className="px-10 py-4 bg-primary text-white font-bold rounded-xl shadow-xl shadow-primary/30 hover:-translate-y-1 transition-all flex items-center gap-2">
                   {site.books.buyDetail} <ExternalLink className="size-4" />
@@ -1032,7 +1043,7 @@ const BookDetail = () => {
             <section>
               <h3 className="text-3xl font-bold border-b border-white/5 pb-6 mb-6">{site.books.aboutTitle}</h3>
               <div className="text-slate-300 leading-relaxed markdown-body">
-                <Markdown>{book.body}</Markdown>
+                <Markdown remarkPlugins={markdownPlugins}>{book.body}</Markdown>
               </div>
             </section>
 
@@ -1078,7 +1089,7 @@ const GalleryDetail = () => {
           <div className="aspect-square md:aspect-video bg-cover bg-center" style={{ backgroundImage: `url('${item.image}')` }}></div>
           <div className="p-10 md:p-16">
             <h1 className="text-4xl md:text-3xl font-black tracking-tight mb-6">{item.title}</h1>
-            <p className="text-xl text-slate-400 leading-relaxed">{item.description}</p>
+            <RichText className="text-xl text-slate-400 leading-relaxed markdown-compact" text={item.description} />
           </div>
         </div>
       </div>
@@ -1139,7 +1150,7 @@ const MediaDetail = () => {
             )}
 
             <div className="text-slate-300 leading-relaxed markdown-body">
-              <Markdown>{item.body}</Markdown>
+              <Markdown remarkPlugins={markdownPlugins}>{item.body}</Markdown>
             </div>
           </div>
         </div>
@@ -1172,7 +1183,7 @@ const RepertoireDetail = () => {
             <section>
               <h3 className="text-2xl font-bold border-b border-white/5 pb-4 mb-6">{site.repertoire.aboutTitle}</h3>
               <div className="text-lg text-slate-300 leading-relaxed markdown-body">
-                <Markdown>{item.body}</Markdown>
+                <Markdown remarkPlugins={markdownPlugins}>{item.body}</Markdown>
               </div>
             </section>
             

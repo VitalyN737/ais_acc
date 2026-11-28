@@ -78,3 +78,118 @@ body {
   overflow-x: hidden;
   overflow-y: auto;
 }
+
+/* Formatted text from Sveltia's Markdown editor, on every page (RichText / .markdown-body in App.tsx).
+   Options of the custom editor components arrive as data-* attributes, see src/services/remarkSveltiaBlocks.ts. */
+@layer components {
+  .markdown-body { overflow-x: auto; }
+  .markdown-body h1 { @apply mt-8 mb-4 text-4xl font-black; }
+  .markdown-body h2 { @apply mt-7 mb-3 text-3xl font-bold; }
+  .markdown-body h3 { @apply mt-6 mb-3 text-2xl font-bold; }
+  .markdown-body h4 { @apply mt-5 mb-2 text-xl font-bold; }
+  .markdown-body h5,
+  .markdown-body h6 { @apply mt-4 mb-2 font-bold; }
+  .markdown-body :is(h1, h2, h3, h4, h5, h6):first-child { margin-top: 0; }
+  .markdown-body p { @apply mb-6; }
+  .markdown-body a { @apply underline underline-offset-2; color: #60a5fa; }
+  .markdown-body strong { @apply font-bold; }
+  .markdown-body em { @apply italic; }
+  .markdown-body del { @apply line-through; }
+  .markdown-body ul { @apply mb-6 list-disc pl-6; }
+  .markdown-body ol { @apply mb-6 list-decimal pl-6; }
+  .markdown-body li { @apply mb-2; }
+  .markdown-body li > :is(ul, ol) { @apply mt-2 mb-0; }
+  .markdown-body li > p { @apply mb-2; }
+  .markdown-body blockquote { @apply mb-6 border-l-4 pl-4 italic; border-color: #60a5fa; }
+  .markdown-body img { @apply my-6 max-w-full rounded-2xl; }
+  .markdown-body code { @apply rounded bg-white/10 px-1.5 py-0.5 text-[0.9em]; }
+  .markdown-body pre { @apply mb-6 overflow-x-auto rounded-xl bg-white/5 p-4; }
+  .markdown-body pre code { @apply bg-transparent p-0; }
+  .markdown-body hr { @apply my-8 border-0 border-t border-white/20; }
+  .markdown-body > :last-child,
+  .markdown-body .styled-text > :last-child { margin-bottom: 0; }
+
+  /* Short descriptions (cards, hero, page intros): tighter paragraph spacing */
+  .markdown-compact p,
+  .markdown-compact ul,
+  .markdown-compact ol { @apply mb-3; }
+
+  /* "Text style" component */
+  .styled-text { @apply mb-6; }
+  .styled-text[data-color="white"] { color: #ffffff; }
+  .styled-text[data-color="muted"] { color: #94a3b8; }
+  .styled-text[data-color="accent"] { color: #60a5fa; }
+  .styled-text[data-color="gold"] { color: #fbbf24; }
+  .styled-text[data-color="red"] { color: #f87171; }
+  .styled-text[data-color="green"] { color: #4ade80; }
+  .styled-text[data-color="purple"] { color: #c084fc; }
+  .styled-text[data-size="small"] { font-size: 0.875em; }
+  .styled-text[data-size="large"] { font-size: 1.25em; }
+  .styled-text[data-size="xlarge"] { font-size: 1.6em; line-height: 1.3; }
+  .styled-text[data-align="left"] { text-align: left; }
+  .styled-text[data-align="center"] { text-align: center; }
+  .styled-text[data-align="right"] { text-align: right; }
+  .styled-text[data-align="justify"] { text-align: justify; }
+  .styled-text:is([data-align="center"], [data-align="right"]) :is(ul, ol) { list-style-position: inside; padding-left: 0; }
+  .styled-text[data-weight="bold"] { font-weight: 700; }
+  .styled-text[data-style="italic"] { font-style: italic; }
+  .styled-text[data-box="subtle"] { @apply rounded-2xl border border-white/10 bg-white/5 p-6; }
+  .styled-text[data-box="accent"] { @apply rounded-r-2xl border-l-4 p-6; border-color: #60a5fa; background: rgb(96 165 250 / 0.1); }
+  .styled-text[data-box="gold"] { @apply rounded-r-2xl border-l-4 p-6; border-color: #fbbf24; background: rgb(251 191 36 / 0.1); }
+  .styled-text[data-box="line"] { @apply border-l-4 border-white/30 pl-5; }
+
+  /* Tables ("Table" component options) */
+  .markdown-body table {
+    @apply mb-6 w-full border-collapse;
+    --table-border-width: 1px;
+    --table-border-color: rgb(255 255 255 / 0.2);
+    --table-padding: 0.75rem;
+  }
+  .markdown-body th,
+  .markdown-body td {
+    padding: var(--table-padding);
+    text-align: left;
+    vertical-align: top;
+    border: var(--table-border-width) solid var(--table-border-color);
+  }
+  .markdown-body th { @apply bg-white/10 font-bold; }
+
+  .markdown-body table[data-width="auto"] { width: auto; }
+  .markdown-body table[data-weight="medium"] { --table-border-width: 2px; }
+  .markdown-body table[data-weight="thick"] { --table-border-width: 4px; }
+  .markdown-body table[data-color="bright"] { --table-border-color: rgb(255 255 255 / 0.6); }
+  .markdown-body table[data-color="accent"] { --table-border-color: #60a5fa; }
+  .markdown-body table[data-color="gold"] { --table-border-color: #fbbf24; }
+  .markdown-body table[data-padding="compact"] { --table-padding: 0.35rem 0.6rem; }
+  .markdown-body table[data-padding="spacious"] { --table-padding: 1.1rem 1.25rem; }
+  .markdown-body table[data-font-size="small"] { font-size: 0.875em; }
+  .markdown-body table[data-font-size="large"] { font-size: 1.15em; }
+  .markdown-body table[data-align="center"] :is(th, td) { text-align: center; }
+  .markdown-body table[data-align="right"] :is(th, td) { text-align: right; }
+  .markdown-body table[data-stripes="on"] tbody tr:nth-child(even) { background: rgb(255 255 255 / 0.05); }
+  .markdown-body table[data-hover="on"] tbody tr:hover { background: rgb(96 165 250 / 0.12); }
+
+  .markdown-body table[data-header-bg="none"] th { background: none; }
+  .markdown-body table[data-header-bg="strong"] th { background: rgb(255 255 255 / 0.2); }
+  .markdown-body table[data-header-bg="accent"] th { background: rgb(96 165 250 / 0.3); }
+  .markdown-body table[data-header-bg="primary"] th { @apply bg-primary; }
+  .markdown-body table[data-header-bg="gold"] th { background: rgb(251 191 36 / 0.3); }
+  .markdown-body table[data-header-color="white"] th { color: #ffffff; }
+  .markdown-body table[data-header-color="accent"] th { color: #60a5fa; }
+  .markdown-body table[data-header-color="gold"] th { color: #fbbf24; }
+  .markdown-body table[data-header-color="dark"] th { color: #0a141f; }
+  .markdown-body table[data-header-size="small"] th { font-size: 0.8em; }
+  .markdown-body table[data-header-size="large"] th { font-size: 1.2em; }
+  .markdown-body table[data-header-case="upper"] th { @apply uppercase tracking-wider; }
+  .markdown-body table[data-header="off"] th { background: none; font-weight: inherit; font-size: inherit; color: inherit; text-transform: none; letter-spacing: normal; }
+
+  .markdown-body table[data-borders="none"] :is(th, td) { border-width: 0; }
+  .markdown-body table[data-borders="horizontal"] :is(th, td) { border-left-width: 0; border-right-width: 0; }
+  .markdown-body table[data-borders="vertical"] :is(th, td) { border-top-width: 0; border-bottom-width: 0; }
+  .markdown-body table[data-borders="outer"] :is(th, td) { border-width: 0; }
+  .markdown-body table[data-borders="outer"] { border: var(--table-border-width) solid var(--table-border-color); }
+  .markdown-body table[data-borders="inner"] tr > :first-child { border-left-width: 0; }
+  .markdown-body table[data-borders="inner"] tr > :last-child { border-right-width: 0; }
+  .markdown-body table[data-borders="inner"] thead th { border-top-width: 0; }
+  .markdown-body table[data-borders="inner"] tbody tr:last-child > * { border-bottom-width: 0; }
+}
