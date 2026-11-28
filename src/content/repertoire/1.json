@@ -6,5 +6,5 @@
   "type": "concert",
   "firstPerformance": "",
   "notableProduction": "",
-  "body": "| Header 1 | Header 2 |  |\n| --- | --- | --- |\n| 1.    Song\\n2. Lied | 1. Song\\n2. **Lied** | 1. Song\\n2. *Lied* |\n|  |  |  |"
+  "body": "<table style=\"border-collapse: collapse; margin-left: 0px; margin-right: auto;\" border=\"0\">\n<thead>\n<tr>\n<th>Header 1</th>\n<th>Header 2</th>\n<th>&nbsp;</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1. Song<br>2. Lied</td>\n<td>1. Song<br>2. <strong>Lied</strong></td>\n<td>1. Song<br>2. <em>Lied</em></td>\n</tr>\n<tr>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n<td>&nbsp;</td>\n</tr>\n</tbody>\n</table>"
 }
