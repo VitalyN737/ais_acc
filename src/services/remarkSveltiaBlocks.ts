@@ -50,8 +50,24 @@ const parseOptions = (attrs: string, allowed: Record<string, string[]>) => {
 const htmlMatch = (node: Node | undefined, pattern: RegExp) =>
   node?.type === "html" ? (node.value || "").match(pattern) : null;
 
+// Sveltia's built-in table writes a line break inside a cell as a literal "\n"
+const splitCellBreaks = (node: Node): Node[] => {
+  if (node.type === "text" && node.value?.includes("\\n")) {
+    return node.value.split("\\n").flatMap((part, index) => [
+      ...(index ? [{ type: "break" }] : []),
+      ...(part ? [{ type: "text", value: part }] : [])
+    ]);
+  }
+  if (node.children) node.children = node.children.flatMap(splitCellBreaks);
+  return [node];
+};
+
 const transform = (node: Node) => {
   if (!node.children) return;
+  if (node.type === "tableCell") {
+    node.children = node.children.flatMap(splitCellBreaks);
+    return;
+  }
   const result: Node[] = [];
   const source = node.children;
 
