@@ -462,6 +462,139 @@ const Gallery = () => {
   );
 };
 
+// ---- Blocks of the custom pages built in the admin ("Pages (custom)" in public/admin/config.yml) ----
+// Tailwind needs complete class names, so every option maps to a fixed class string.
+const IMAGE_SIZE: Record<string, string> = { full: "w-full", large: "w-full max-w-3xl", medium: "w-full max-w-xl", small: "w-full max-w-sm" };
+const BLOCK_ALIGN: Record<string, string> = { left: "mr-auto", center: "mx-auto", right: "ml-auto" };
+const BUTTON_ALIGN: Record<string, string> = { left: "justify-start", center: "justify-center", right: "justify-end" };
+const GALLERY_COLS: Record<string, string> = { "2": "sm:grid-cols-2", "3": "sm:grid-cols-2 md:grid-cols-3", "4": "sm:grid-cols-2 md:grid-cols-4" };
+const COLUMN_RATIO: Record<string, string> = {
+  "50-50": "md:grid-cols-2", "40-60": "md:grid-cols-[2fr_3fr]", "60-40": "md:grid-cols-[3fr_2fr]",
+  "33-67": "md:grid-cols-[1fr_2fr]", "67-33": "md:grid-cols-[2fr_1fr]"
+};
+const SPACE_SIZE: Record<string, string> = { small: "h-2", medium: "h-10", large: "h-24" };
+const LINE_SPACE: Record<string, string> = { small: "my-0", medium: "my-4", large: "my-12" };
+
+// Site pages ("/contact") go through the router, other links open in a new tab (mailto:/tel: stay as they are)
+const SmartLink = ({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) => {
+  const url = href.trim().replace(/^#(?=\/)/, "");
+  if (url.startsWith("/") && !url.startsWith("//")) return <Link to={url} className={className}>{children}</Link>;
+  const external = /^(https?:)?\/\//i.test(url);
+  return <a href={url} className={className} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{children}</a>;
+};
+
+const PageBlock = ({ block }: { block: any }) => {
+  switch (block?.type) {
+    case "text":
+      return <RichText className="text-slate-300 leading-relaxed" text={block.body} />;
+    case "image": {
+      if (!block.image) return null;
+      const img = <img src={block.image} alt={block.caption || ""} className={`w-full h-auto ${block.rounded === false ? "" : "rounded-2xl"}`} />;
+      return (
+        <figure className={`${IMAGE_SIZE[block.size] || IMAGE_SIZE.full} ${BLOCK_ALIGN[block.align] || BLOCK_ALIGN.center}`}>
+          {block.link ? <SmartLink href={block.link} className="block hover:opacity-90 transition-opacity">{img}</SmartLink> : img}
+          {block.caption && <figcaption className="mt-3 text-sm text-slate-400 text-center">{block.caption}</figcaption>}
+        </figure>
+      );
+    }
+    case "gallery": {
+      const images = (block.images || []).filter((item: any) => item?.image);
+      if (!images.length) return null;
+      return (
+        <div className={`grid grid-cols-1 gap-4 ${GALLERY_COLS[block.columns] || GALLERY_COLS["3"]}`}>
+          {images.map((item: any, index: number) => (
+            <figure key={index}>
+              <a href={item.image} target="_blank" rel="noopener noreferrer" className="block aspect-[4/3] overflow-hidden rounded-2xl group">
+                <img src={item.image} alt={item.caption || ""} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              </a>
+              {item.caption && <figcaption className="mt-2 text-sm text-slate-400 text-center">{item.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      );
+    }
+    case "video":
+      if (!block.videoUrl) return null;
+      return (
+        <figure>
+          <div className="aspect-video overflow-hidden rounded-2xl bg-slate-900">
+            <iframe
+              src={videoEmbedUrl(block.videoUrl)}
+              title={block.caption || "Video"}
+              className="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            ></iframe>
+          </div>
+          {block.caption && <figcaption className="mt-3 text-sm text-slate-400 text-center">{block.caption}</figcaption>}
+        </figure>
+      );
+    case "audio":
+      if (!block.audioUrl) return null;
+      return (
+        <div className="p-6 glass rounded-2xl border border-white/5">
+          {block.title && <p className="mb-4 font-bold">{block.title}</p>}
+          <audio controls src={block.audioUrl} className="w-full accent-primary"></audio>
+        </div>
+      );
+    case "button":
+      if (!block.label || !block.url) return null;
+      return (
+        <div className={`flex ${BUTTON_ALIGN[block.align] || BUTTON_ALIGN.left}`}>
+          <SmartLink
+            href={block.url}
+            className={block.style === "outline"
+              ? "inline-flex items-center gap-2 px-8 py-3 rounded-xl border border-white/30 bg-white/5 text-white font-bold hover:bg-white/15 transition-all"
+              : "inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-primary text-white font-bold shadow-xl shadow-primary/30 hover:-translate-y-0.5 transition-all"}
+          >
+            {block.label}
+          </SmartLink>
+        </div>
+      );
+    case "divider":
+      return block.style === "space"
+        ? <div className={SPACE_SIZE[block.size] || SPACE_SIZE.medium} aria-hidden="true" />
+        : <hr className={`border-0 border-t border-white/20 ${LINE_SPACE[block.size] || LINE_SPACE.medium}`} />;
+    case "columns": {
+      const reverse = block.reverseMobile;
+      return (
+        <div className={`grid grid-cols-1 gap-8 md:gap-12 ${COLUMN_RATIO[block.ratio] || COLUMN_RATIO["50-50"]} ${block.valign === "center" ? "items-center" : "items-start"}`}>
+          <div className={`min-w-0 ${reverse ? "order-2 md:order-1" : ""}`}><PageBlocks blocks={block.left} /></div>
+          <div className={`min-w-0 ${reverse ? "order-1 md:order-2" : ""}`}><PageBlocks blocks={block.right} /></div>
+        </div>
+      );
+    }
+    default:
+      return null;
+  }
+};
+
+const PageBlocks = ({ blocks }: { blocks?: any[] }) => {
+  if (!Array.isArray(blocks) || !blocks.length) return null;
+  return <div className="flex flex-col gap-8">{blocks.map((block, index) => <PageBlock key={index} block={block} />)}</div>;
+};
+
+const PAGE_WIDTH: Record<string, string> = { narrow: "max-w-3xl", normal: "max-w-5xl", wide: "max-w-7xl" };
+
+const CustomPage = () => {
+  const { id } = useParams();
+  const { pages } = useData();
+  const page = pages.find((p: any) => p.id === id);
+
+  if (!page) return <div className="py-20 text-center">Page not found</div>;
+
+  return (
+    <PageWrapper>
+      <div className={`py-10 mx-auto ${PAGE_WIDTH[page.width] || PAGE_WIDTH.normal}`}>
+        {page.showTitle !== false && page.title && <h1 className="text-4xl md:text-6xl font-black tracking-tight mb-4">{page.title}</h1>}
+        {page.subtitle && <p className="text-xl text-slate-400 mb-10">{page.subtitle}</p>}
+        {page.showTitle !== false && page.title && !page.subtitle && <div className="mb-10" />}
+        <PageBlocks blocks={page.blocks} />
+      </div>
+    </PageWrapper>
+  );
+};
+
 // Accepts ordinary YouTube links (watch, youtu.be, shorts, live) as well as embed URLs
 const youtubeId = (url?: string) =>
   String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|shorts\/|live\/|watch\?(?:.*&)?v=))([\w-]{11})/)?.[1] || "";
@@ -1414,6 +1547,7 @@ export default function App() {
   const [repertoireItems, setRepertoireItems] = useState<any[]>([]);
   const [cds, setCds] = useState<any[]>([]);
   const [books, setBooks] = useState<any[]>([]);
+  const [pages, setPages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -1424,7 +1558,7 @@ export default function App() {
       console.log(`Fetching data with timestamp: ${timestamp}`);
       const [
         home, profile, contact, footer, menu, siteData,
-        newsData, perfData, galleryData, mediaData, repData, cdsData, booksData
+        newsData, perfData, galleryData, mediaData, repData, cdsData, booksData, pagesData
       ] = await Promise.all([
         fetchJson('home.json'),
         fetchJson('profile.json'),
@@ -1438,7 +1572,8 @@ export default function App() {
         fetchCollection('media'),
         fetchCollection('repertoire'),
         fetchCollection('cds'),
-        fetchCollection('books')
+        fetchCollection('books'),
+        fetchCollection('pages')
       ]);
 
       console.log("Data fetched successfully:", { home, profile });
@@ -1463,6 +1598,7 @@ export default function App() {
       setRepertoireItems(repData);
       setCds(cdsData);
       setBooks(booksData);
+      setPages(pagesData);
     } catch (error) {
       console.error("Error loading live data:", error);
     } finally {
@@ -1487,7 +1623,7 @@ export default function App() {
 
   const dataValue = {
     homeData, profileData, contactData, footerData, menuData, site,
-    news, performances, galleryItems, mediaItems, repertoireItems, cds, books,
+    news, performances, galleryItems, mediaItems, repertoireItems, cds, books, pages,
     refreshData: () => setRefreshKey(prev => prev + 1)
   };
 
@@ -1513,6 +1649,7 @@ export default function App() {
             <Route path="/repertoire" element={<Repertoire />} />
             <Route path="/repertoire/:id" element={<RepertoireDetail />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/page/:id" element={<CustomPage />} />
           </Routes>
         </Layout>
       </HashRouter>

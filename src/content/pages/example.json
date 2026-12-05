@@ -1,0 +1,74 @@
+{
+  "id": "example",
+  "title": "Пример страницы",
+  "showTitle": true,
+  "subtitle": "Эта страница показывает все типы блоков. Её можно отредактировать или удалить.",
+  "width": "normal",
+  "blocks": [
+    {
+      "type": "text",
+      "body": "<h2>Текстовый блок</h2>\n<p>Обычный текст с <strong>форматированием</strong>, <span style=\"color: #fbbf24;\">цветом</span>, списками и таблицами, как в остальных полях админки.</p>"
+    },
+    {
+      "type": "columns",
+      "ratio": "40-60",
+      "valign": "center",
+      "reverseMobile": false,
+      "left": [
+        {
+          "type": "image",
+          "image": "/images/uploads/IMG_0029_sm.jpg",
+          "caption": "Картинка в левой колонке",
+          "size": "full",
+          "align": "center",
+          "rounded": true,
+          "link": ""
+        }
+      ],
+      "right": [
+        {
+          "type": "text",
+          "body": "<h3>Две колонки</h3>\n<p>Слева картинка, справа текст и кнопка. На телефоне колонки встают друг под другом.</p>"
+        },
+        {
+          "type": "button",
+          "label": "Связаться",
+          "url": "/contact",
+          "style": "primary",
+          "align": "left"
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "style": "line",
+      "size": "medium"
+    },
+    {
+      "type": "gallery",
+      "columns": "3",
+      "images": [
+        { "image": "/images/uploads/_I3A1320.jpg", "caption": "Фото 1" },
+        { "image": "/images/uploads/IMG_0204-2_sm.jpg", "caption": "Фото 2" },
+        { "image": "/images/uploads/cropped-IMG_1-300x300.jpg", "caption": "Фото 3" }
+      ]
+    },
+    {
+      "type": "video",
+      "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "caption": "Видео YouTube"
+    },
+    {
+      "type": "audio",
+      "title": "Аудио",
+      "audioUrl": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+    },
+    {
+      "type": "button",
+      "label": "Внешняя ссылка",
+      "url": "https://octavia-shop.com/shop/basket.html",
+      "style": "outline",
+      "align": "center"
+    }
+  ]
+}

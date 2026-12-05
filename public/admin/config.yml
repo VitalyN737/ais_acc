@@ -217,6 +217,187 @@ collections:
         required: false
         field: { label: "Content Item", name: "item", widget: "string" }
 
+  # Pages built from blocks in the admin. Shown at /#/page/<ID>; add the link to the Menu to show it there.
+  # The block types are rendered by PageBlocks in src/App.tsx.
+  - name: "pages"
+    label: "Pages (custom)"
+    label_singular: "Page"
+    description: "Свои страницы из блоков. Адрес страницы: /page/ID. Чтобы она появилась в меню, добавьте в Menu пункт со ссылкой /page/ID."
+    folder: "src/content/pages"
+    create: true
+    slug: "{{id}}"
+    format: "json"
+    extension: "json"
+    summary: "{{title}}  (/page/{{id}})"
+    fields:
+      - label: "ID (page address)"
+        name: "id"
+        widget: "string"
+        pattern: ['^[a-z0-9-]+$', "Только латинские буквы в нижнем регистре, цифры и дефис, например: pedagogy"]
+        hint: "Страница будет по адресу /page/ID, например /page/pedagogy"
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Show Title on Page", name: "showTitle", widget: "boolean", default: true }
+      - { label: "Subtitle", name: "subtitle", widget: "string", required: false }
+      - label: "Page Width"
+        name: "width"
+        widget: "select"
+        default: "normal"
+        options:
+          - { label: "Narrow (for text)", value: "narrow" }
+          - { label: "Normal", value: "normal" }
+          - { label: "Wide", value: "wide" }
+      - label: "Blocks"
+        name: "blocks"
+        label_singular: "Block"
+        widget: "list"
+        required: false
+        hint: "Добавляйте блоки кнопкой Add, меняйте порядок перетаскиванием."
+        types:
+          - &block_text
+            label: "Text"
+            name: "text"
+            widget: "object"
+            fields:
+              - { label: "Text", name: "body", widget: "wysiwyg" }
+          - &block_image
+            label: "Image"
+            name: "image"
+            widget: "object"
+            summary: "{{caption}}"
+            fields:
+              - { label: "Image", name: "image", widget: "image" }
+              - { label: "Caption", name: "caption", widget: "string", required: false }
+              - label: "Size"
+                name: "size"
+                widget: "select"
+                default: "full"
+                options:
+                  - { label: "Full width", value: "full" }
+                  - { label: "Large", value: "large" }
+                  - { label: "Medium", value: "medium" }
+                  - { label: "Small", value: "small" }
+              - label: "Alignment"
+                name: "align"
+                widget: "select"
+                default: "center"
+                options:
+                  - { label: "Left", value: "left" }
+                  - { label: "Center", value: "center" }
+                  - { label: "Right", value: "right" }
+              - { label: "Rounded Corners", name: "rounded", widget: "boolean", default: true }
+              - { label: "Link on Click (optional)", name: "link", widget: "string", required: false, hint: "https://... или адрес страницы сайта, например /cd" }
+          - &block_gallery
+            label: "Gallery"
+            name: "gallery"
+            widget: "object"
+            fields:
+              - label: "Columns"
+                name: "columns"
+                widget: "select"
+                default: "3"
+                options: ["2", "3", "4"]
+              - label: "Images"
+                name: "images"
+                label_singular: "Image"
+                widget: "list"
+                summary: "{{caption}}"
+                fields:
+                  - { label: "Image", name: "image", widget: "image" }
+                  - { label: "Caption", name: "caption", widget: "string", required: false }
+          - &block_video
+            label: "YouTube Video"
+            name: "video"
+            widget: "object"
+            summary: "{{caption}}"
+            fields:
+              - { label: "YouTube Link", name: "videoUrl", widget: "string", hint: "Любая ссылка YouTube: youtube.com/watch?v=..., youtu.be/..." }
+              - { label: "Caption", name: "caption", widget: "string", required: false }
+          - &block_audio
+            label: "Audio"
+            name: "audio"
+            widget: "object"
+            summary: "{{title}}"
+            fields:
+              - { label: "Title", name: "title", widget: "string", required: false }
+              - { label: "Audio File", name: "audioUrl", widget: "file", hint: "Загрузите MP3 или вставьте ссылку на файл" }
+          - &block_button
+            label: "Button"
+            name: "button"
+            widget: "object"
+            summary: "{{label}}"
+            fields:
+              - { label: "Button Text", name: "label", widget: "string" }
+              - { label: "Link", name: "url", widget: "string", hint: "https://... (откроется в новой вкладке), адрес страницы сайта, например /contact, или mailto:..." }
+              - label: "Style"
+                name: "style"
+                widget: "select"
+                default: "primary"
+                options:
+                  - { label: "Filled (blue)", value: "primary" }
+                  - { label: "Outline", value: "outline" }
+              - label: "Alignment"
+                name: "align"
+                widget: "select"
+                default: "left"
+                options:
+                  - { label: "Left", value: "left" }
+                  - { label: "Center", value: "center" }
+                  - { label: "Right", value: "right" }
+          - &block_divider
+            label: "Divider / Space"
+            name: "divider"
+            widget: "object"
+            fields:
+              - label: "Style"
+                name: "style"
+                widget: "select"
+                default: "line"
+                options:
+                  - { label: "Line", value: "line" }
+                  - { label: "Empty space", value: "space" }
+              - label: "Size"
+                name: "size"
+                widget: "select"
+                default: "medium"
+                options:
+                  - { label: "Small", value: "small" }
+                  - { label: "Medium", value: "medium" }
+                  - { label: "Large", value: "large" }
+          - label: "Two Columns"
+            name: "columns"
+            widget: "object"
+            fields:
+              - label: "Column Widths"
+                name: "ratio"
+                widget: "select"
+                default: "50-50"
+                options:
+                  - { label: "Equal (50 / 50)", value: "50-50" }
+                  - { label: "Left narrower (40 / 60)", value: "40-60" }
+                  - { label: "Left wider (60 / 40)", value: "60-40" }
+                  - { label: "Left 1/3 (33 / 67)", value: "33-67" }
+                  - { label: "Left 2/3 (67 / 33)", value: "67-33" }
+              - label: "Vertical Alignment"
+                name: "valign"
+                widget: "select"
+                default: "top"
+                options:
+                  - { label: "Top", value: "top" }
+                  - { label: "Center", value: "center" }
+              - { label: "Swap Columns on Mobile", name: "reverseMobile", widget: "boolean", default: false, hint: "На телефоне колонки идут друг под другом. Включите, чтобы правая была сверху." }
+              - label: "Left Column"
+                name: "left"
+                label_singular: "Block"
+                widget: "list"
+                required: false
+                types: [*block_text, *block_image, *block_gallery, *block_video, *block_audio, *block_button, *block_divider]
+              - label: "Right Column"
+                name: "right"
+                label_singular: "Block"
+                widget: "list"
+                required: false
+                types: [*block_text, *block_image, *block_gallery, *block_video, *block_audio, *block_button, *block_divider]
+
   - name: "contact"
     label: "Contact"
     files:
