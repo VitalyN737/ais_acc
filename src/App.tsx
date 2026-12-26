@@ -141,7 +141,9 @@ const defaultSite = {
   contact: {
     label: "Get in Touch", managementTitle: "General Management", nameLabel: "Name", namePlaceholder: "Your Name",
     emailLabel: "Email", emailPlaceholder: "your@email.com", subjectLabel: "Subject", subjectPlaceholder: "Performance Inquiry",
-    messageLabel: "Message", messagePlaceholder: "Your message here...", submit: "Send Message"
+    messageLabel: "Message", messagePlaceholder: "Your message here...", submit: "Send Message",
+    recipientLabel: "Recipient", recipientPlaceholder: "Select a recipient", phoneLabel: "Phone", phonePlaceholder: "+81 ...",
+    websiteLabel: "Website", websitePlaceholder: "https://..."
   }
 };
 const mergeSite = (data: any): typeof defaultSite => Object.fromEntries(
@@ -839,10 +841,16 @@ const Contact = () => {
     name: "",
     email: "",
     subject: "",
-    message: ""
+    message: "",
+    recipient: "",
+    phone: "",
+    website: ""
   });
+  // Recipients come from the admin (Contact > Recipients). The select only holds the list position,
+  // the recipient ID is looked up when the form is sent.
+  const recipients = (contactData.recipients || []).filter((r: any) => r?.name && r?.id);
 
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
     setFormData((current) => ({
       ...current,
@@ -853,9 +861,13 @@ const Contact = () => {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    const recipient = recipients[Number(formData.recipient)];
     const payload = {
+      recipientId: recipient?.id || "",
       name: formData.name,
       email: formData.email,
+      phone: formData.phone,
+      website: formData.website,
       subject: formData.subject,
       message: formData.message
     };
@@ -912,6 +924,24 @@ const Contact = () => {
 
       <div className="glass-card p-10 rounded-[3rem] border border-white/10 shadow-2xl">
         <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+          {recipients.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <label htmlFor="contact-recipient" className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.recipientLabel} *</label>
+              <select
+                id="contact-recipient"
+                name="recipient"
+                required
+                value={formData.recipient}
+                onChange={handleInputChange}
+                className={`bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-all ${formData.recipient === "" ? "text-slate-500" : ""}`}
+              >
+                <option value="" disabled className="bg-[#0A141F]">{site.contact.recipientPlaceholder}</option>
+                {recipients.map((r: any, index: number) => (
+                  <option key={index} value={String(index)} className="bg-[#0A141F] text-white">{r.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="flex flex-col gap-2">
               <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.nameLabel}</label>
@@ -933,6 +963,30 @@ const Contact = () => {
                 onChange={handleInputChange}
                 className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-all"
                 placeholder={site.contact.emailPlaceholder}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-2">
+              <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.phoneLabel}</label>
+              <input
+                type="text"
+                name="phone"
+                value={formData.phone}
+                onChange={handleInputChange}
+                className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-all"
+                placeholder={site.contact.phonePlaceholder}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.websiteLabel}</label>
+              <input
+                type="text"
+                name="website"
+                value={formData.website}
+                onChange={handleInputChange}
+                className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-all"
+                placeholder={site.contact.websitePlaceholder}
               />
             </div>
           </div>

@@ -414,6 +414,16 @@ collections:
               - { label: "Name", name: "name", widget: "string" }
               - { label: "Location", name: "location", widget: "string" }
               - { label: "Email", name: "email", widget: "string" }
+          - label: "Contact Form Recipients"
+            name: "recipients"
+            label_singular: "Recipient"
+            widget: "list"
+            required: false
+            summary: "{{name}}  ({{id}})"
+            hint: "Варианты в выпадающем списке «Адресат» формы. Если список пуст, поле не показывается."
+            fields:
+              - { label: "Recipient Name (shown on the site)", name: "name", widget: "string" }
+              - { label: "Recipient ID (not shown, sent to the email function)", name: "id", widget: "string", hint: "Код адресата для функции отправки, например management. Не пишите сюда email-адрес: данные сайта публичные." }
 
 
   - name: "menu"
@@ -603,3 +613,9 @@ collections:
               - { label: "Message Field Label", name: "messageLabel", widget: "string" }
               - { label: "Message Placeholder", name: "messagePlaceholder", widget: "string" }
               - { label: "Send Button", name: "submit", widget: "string" }
+              - { label: "Recipient Field Label", name: "recipientLabel", widget: "string", required: false }
+              - { label: "Recipient Placeholder (before a choice)", name: "recipientPlaceholder", widget: "string", required: false }
+              - { label: "Phone Field Label", name: "phoneLabel", widget: "string", required: false }
+              - { label: "Phone Placeholder", name: "phonePlaceholder", widget: "string", required: false }
+              - { label: "Website Field Label", name: "websiteLabel", widget: "string", required: false }
+              - { label: "Website Placeholder", name: "websitePlaceholder", widget: "string", required: false }

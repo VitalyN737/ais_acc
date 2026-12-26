@@ -118,6 +118,12 @@
     "subjectPlaceholder": "Performance Inquiry",
     "messageLabel": "Message",
     "messagePlaceholder": "Your message here...",
-    "submit": "Send Message"
+    "submit": "Send Message",
+    "recipientLabel": "Recipient",
+    "recipientPlaceholder": "Select a recipient",
+    "phoneLabel": "Phone",
+    "phonePlaceholder": "+81 ...",
+    "websiteLabel": "Website",
+    "websitePlaceholder": "https://..."
   }
 }
