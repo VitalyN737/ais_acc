@@ -2,7 +2,16 @@
   "id": "2",
   "date": "2026-06-26",
   "title": "ハッピネス・ヒル　ワンコインコンサート",
+  "subtitle": "",
   "location": "幸田町民会館つばきホール",
   "active": true,
-  "body": "[ハッピネス・ヒル　ワンコインコンサート: Vol.90](https://www.happiness.kota.aichi.jp/hall/event/entry-1294.html)　6月26日（金）\n\n```plain\nヴィタリ・ユシュマノフ（バリトン）\n```\n\n```plain\n山田 剛史（ピアノ）\n```\n\n開場：11:00 　開演：11:30 \n\n料金:  500円〈全席自由〉　※限定400席\n\n>     ※満席の場合、入場をお断りさせていただきますので、ご\n\n了承ください。\n\n>     ※あとからいらっしゃるお客様分のお支払いや、お席の確保はご遠慮ください。\n\n>     ※チケットレスのため、お釣りのないよう当日会場入口にてお支払いください。\n\n>     ※未就学のお子様の入場はご遠慮ください。\n\n>     ※車イス席ございます。（車イス席は先着4席となります）\n\n![](/images/uploads/canvas.png)\n\n主催\n\n    一般財団法人幸田町文化振興協会"
+  "details": [],
+  "tickets": [
+    {
+      "label": "tyoe 1",
+      "price": "120"
+    }
+  ],
+  "ticketUrl": "https://24x365days.com/",
+  "body": "<p><a href=\"https://www.happiness.kota.aichi.jp/hall/event/entry-1294.html\">ハッピネス・ヒル　ワンコインコンサート: Vol.90</a>　6月26日（金）</p>\n<pre><code class=\"language-plain\">ヴィタリ・ユシュマノフ（バリトン）\n</code></pre>\n<pre><code class=\"language-plain\">山田 剛史（ピアノ）\n</code></pre>\n<p>開場：11:00 　開演：11:30</p>\n<p>料金: 500円〈全席自由〉　※限定400席</p>\n<blockquote>\n<pre><code>※満席の場合、入場をお断りさせていただきますので、ご\n</code></pre>\n</blockquote>\n<p>了承ください。</p>\n<blockquote>\n<pre><code>※あとからいらっしゃるお客様分のお支払いや、お席の確保はご遠慮ください。\n</code></pre>\n</blockquote>\n<blockquote>\n<pre><code>※チケットレスのため、お釣りのないよう当日会場入口にてお支払いください。\n</code></pre>\n</blockquote>\n<blockquote>\n<pre><code>※未就学のお子様の入場はご遠慮ください。\n</code></pre>\n</blockquote>\n<blockquote>\n<pre><code>※車イス席ございます。（車イス席は先着4席となります）\n</code></pre>\n</blockquote>\n<p><img src=\"/images/uploads/canvas.png\" alt=\"\"></p>\n<p>主催</p>\n<pre><code>一般財団法人幸田町文化振興協会\n</code></pre>"
 }
