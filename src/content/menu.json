@@ -49,6 +49,11 @@
       "name": "Lessons",
       "link": "/lessons",
       "display": "link"
+    },
+    {
+      "name": "Example page",
+      "link": "/example",
+      "display": "link"
     }
   ]
 }
