@@ -944,10 +944,11 @@ const Contact = () => {
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="flex flex-col gap-2">
-              <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.nameLabel}</label>
+              <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.nameLabel} *</label>
               <input
                 type="text"
                 name="name"
+                required
                 value={formData.name}
                 onChange={handleInputChange}
                 className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-all"
@@ -955,10 +956,11 @@ const Contact = () => {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.emailLabel}</label>
+              <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.emailLabel} *</label>
               <input
                 type="email"
                 name="email"
+                required
                 value={formData.email}
                 onChange={handleInputChange}
                 className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-all"
@@ -991,10 +993,11 @@ const Contact = () => {
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.subjectLabel}</label>
+            <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.subjectLabel} *</label>
             <input
               type="text"
               name="subject"
+              required
               value={formData.subject}
               onChange={handleInputChange}
               className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-all"
@@ -1002,10 +1005,11 @@ const Contact = () => {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.messageLabel}</label>
+            <label className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.messageLabel} *</label>
             <textarea
               rows={5}
               name="message"
+              required
               value={formData.message}
               onChange={handleInputChange}
               className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary transition-all resize-none"
