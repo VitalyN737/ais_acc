@@ -835,6 +835,84 @@ const Repertoire = () => {
   );
 };
 
+// Cloudflare Turnstile (anti-bot check, runs in the background). The site key is set in the admin
+// (Contact > Turnstile Site Key); without it the form works as before.
+const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+let turnstileLoading: Promise<any> | null = null;
+const loadTurnstile = () => {
+  const w = window as any;
+  if (w.turnstile) return Promise.resolve(w.turnstile);
+  turnstileLoading ||= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = TURNSTILE_SRC;
+    script.async = true;
+    script.onload = () => resolve(w.turnstile);
+    script.onerror = () => { turnstileLoading = null; reject(new Error("Turnstile failed to load")); };
+    document.head.appendChild(script);
+  });
+  return turnstileLoading;
+};
+
+const useTurnstile = (siteKey: string) => {
+  const boxRef = React.useRef<HTMLDivElement>(null);
+  const widgetIdRef = React.useRef<string | null>(null);
+  const tokenRef = React.useRef("");
+  const waitersRef = React.useRef<((token: string) => void)[]>([]);
+
+  const setToken = (token: string) => {
+    tokenRef.current = token;
+    if (token) waitersRef.current.splice(0).forEach(resolve => resolve(token));
+  };
+
+  useEffect(() => {
+    if (!siteKey) return;
+    let cancelled = false;
+    loadTurnstile()
+      .then(turnstile => {
+        if (cancelled || !boxRef.current) return;
+        widgetIdRef.current = turnstile.render(boxRef.current, {
+          sitekey: siteKey,
+          action: "contact",
+          // Shown only if Cloudflare really needs the visitor to click (never in "Invisible" widget mode)
+          appearance: "interaction-only",
+          "refresh-expired": "auto",
+          callback: (token: string) => setToken(token),
+          "expired-callback": () => setToken(""),
+          "error-callback": () => { setToken(""); return true; }
+        });
+      })
+      .catch(error => console.error(error));
+    return () => {
+      cancelled = true;
+      if (widgetIdRef.current) (window as any).turnstile?.remove(widgetIdRef.current);
+      widgetIdRef.current = null;
+      tokenRef.current = "";
+    };
+  }, [siteKey]);
+
+  // Token for one submission: waits a few seconds if the background check has not finished yet
+  const getToken = (timeoutMs = 8000) => {
+    if (!siteKey) return Promise.resolve("");
+    if (tokenRef.current) return Promise.resolve(tokenRef.current);
+    return new Promise<string>(resolve => {
+      const done = (token: string) => { clearTimeout(timer); resolve(token); };
+      const timer = setTimeout(() => {
+        waitersRef.current = waitersRef.current.filter(w => w !== done);
+        resolve("");
+      }, timeoutMs);
+      waitersRef.current.push(done);
+    });
+  };
+
+  // A token is valid for one submission only
+  const reset = () => {
+    tokenRef.current = "";
+    if (widgetIdRef.current) (window as any).turnstile?.reset(widgetIdRef.current);
+  };
+
+  return { boxRef, getToken, reset };
+};
+
 const Contact = () => {
   const { contactData, site } = useData();
   const [formData, setFormData] = useState({
@@ -862,6 +940,7 @@ const Contact = () => {
   // plus a minimum time between opening the page and sending (bots submit instantly).
   const honeypotRef = React.useRef<HTMLInputElement>(null);
   const openedAtRef = React.useRef(Date.now());
+  const turnstile = useTurnstile(String(contactData.turnstileSiteKey || "").trim());
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -873,6 +952,7 @@ const Contact = () => {
       return;
     }
 
+    const turnstileToken = await turnstile.getToken();
     const recipient = recipients[Number(formData.recipient)];
     const payload = {
       recipientId: recipient?.id || "",
@@ -884,7 +964,9 @@ const Contact = () => {
       message: formData.message,
       // Also checked by the Cloudflare function, for bots that post to the API directly
       hp: honeypot,
-      elapsedMs
+      elapsedMs,
+      // Cloudflare Turnstile token, verified by the Cloudflare function (empty when no site key is set)
+      turnstileToken
     };
 
     try {
@@ -897,6 +979,8 @@ const Contact = () => {
       });
     } catch (error) {
       console.error("Failed to send contact form", error);
+    } finally {
+      turnstile.reset();
     }
   };
 
@@ -1037,6 +1121,7 @@ const Contact = () => {
               placeholder={site.contact.messagePlaceholder}
             ></textarea>
           </div>
+          <div ref={turnstile.boxRef} className="empty:hidden flex justify-center" />
           <button className="bg-primary text-white font-bold py-4 rounded-xl shadow-xl shadow-primary/30 hover:-translate-y-1 transition-all">
             {site.contact.submit}
           </button>

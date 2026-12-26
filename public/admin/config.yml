@@ -424,6 +424,11 @@ collections:
             fields:
               - { label: "Recipient Name (shown on the site)", name: "name", widget: "string" }
               - { label: "Recipient ID (not shown, sent to the email function)", name: "id", widget: "string", hint: "Код адресата для функции отправки, например management. Не пишите сюда email-адрес: данные сайта публичные." }
+          - label: "Turnstile Site Key (spam protection)"
+            name: "turnstileSiteKey"
+            widget: "string"
+            required: false
+            hint: "Site Key из Cloudflare → Turnstile (публичный ключ, начинается с 0x...). Пусто — проверка выключена. Secret Key сюда НЕ вставлять: он хранится только в функции на Cloudflare."
 
 
   - name: "menu"
