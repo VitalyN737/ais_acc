@@ -858,8 +858,20 @@ const Contact = () => {
     }));
   };
 
+  // Spam protection: a hidden "honeypot" field that people never see but bots fill in,
+  // plus a minimum time between opening the page and sending (bots submit instantly).
+  const honeypotRef = React.useRef<HTMLInputElement>(null);
+  const openedAtRef = React.useRef(Date.now());
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    const elapsedMs = Date.now() - openedAtRef.current;
+    const honeypot = honeypotRef.current?.value || "";
+    if (honeypot || elapsedMs < 3000) {
+      console.warn("Contact form blocked by spam protection");
+      return;
+    }
 
     const recipient = recipients[Number(formData.recipient)];
     const payload = {
@@ -869,7 +881,10 @@ const Contact = () => {
       phone: formData.phone,
       website: formData.website,
       subject: formData.subject,
-      message: formData.message
+      message: formData.message,
+      // Also checked by the Cloudflare function, for bots that post to the API directly
+      hp: honeypot,
+      elapsedMs
     };
 
     try {
@@ -924,6 +939,12 @@ const Contact = () => {
 
       <div className="glass-card p-10 rounded-[3rem] border border-white/10 shadow-2xl">
         <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
+          {/* Honeypot: off-screen (not display:none, which many bots skip), out of the tab order and hidden from screen readers.
+              The name is deliberately not "address"/"phone", so browser autofill does not fill it for real visitors. */}
+          <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}>
+            <label htmlFor="contact-hp">Leave this field empty</label>
+            <input ref={honeypotRef} id="contact-hp" type="text" name="hp_note" tabIndex={-1} autoComplete="off" defaultValue="" />
+          </div>
           {recipients.length > 0 && (
             <div className="flex flex-col gap-2">
               <label htmlFor="contact-recipient" className="text-xs uppercase tracking-widest font-bold text-slate-500 ml-1">{site.contact.recipientLabel} *</label>
