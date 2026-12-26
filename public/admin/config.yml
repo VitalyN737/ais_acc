@@ -624,3 +624,6 @@ collections:
               - { label: "Phone Placeholder", name: "phonePlaceholder", widget: "string", required: false }
               - { label: "Website Field Label", name: "websiteLabel", widget: "string", required: false }
               - { label: "Website Placeholder", name: "websitePlaceholder", widget: "string", required: false }
+              - { label: "Button Text while Sending", name: "sendingLabel", widget: "string", required: false }
+              - { label: "Message after Successful Sending", name: "successMessage", widget: "text", required: false }
+              - { label: "Message if Sending Failed", name: "errorMessage", widget: "text", required: false }

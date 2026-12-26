@@ -29,7 +29,9 @@ import {
   Facebook,
   Twitter,
   Instagram,
-  Youtube
+  Youtube,
+  CheckCircle2,
+  AlertCircle
 } from "lucide-react";
 import { HashRouter, Routes, Route, Link, useLocation, useParams } from "react-router-dom";
 import React, { useState, useEffect, createContext, useContext } from "react";
@@ -143,7 +145,9 @@ const defaultSite = {
     emailLabel: "Email", emailPlaceholder: "your@email.com", subjectLabel: "Subject", subjectPlaceholder: "Performance Inquiry",
     messageLabel: "Message", messagePlaceholder: "Your message here...", submit: "Send Message",
     recipientLabel: "Recipient", recipientPlaceholder: "Select a recipient", phoneLabel: "Phone", phonePlaceholder: "+81 ...",
-    websiteLabel: "Website", websitePlaceholder: "https://..."
+    websiteLabel: "Website", websitePlaceholder: "https://...",
+    sendingLabel: "Sending...", successMessage: "Thank you! Your message has been sent.",
+    errorMessage: "Sorry, the message could not be sent. Please try again later."
   }
 };
 const mergeSite = (data: any): typeof defaultSite => Object.fromEntries(
@@ -928,8 +932,12 @@ const Contact = () => {
   // the recipient ID is looked up when the form is sent.
   const recipients = (contactData.recipients || []).filter((r: any) => r?.name && r?.id);
 
+  const emptyForm = { name: "", email: "", subject: "", message: "", recipient: "", phone: "", website: "" };
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
+    if (status === "success" || status === "error") setStatus("idle");
     setFormData((current) => ({
       ...current,
       [name]: value
@@ -945,12 +953,19 @@ const Contact = () => {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const elapsedMs = Date.now() - openedAtRef.current;
+    if (status === "sending") return;
+    setStatus("sending");
+
     const honeypot = honeypotRef.current?.value || "";
-    if (honeypot || elapsedMs < 3000) {
-      console.warn("Contact form blocked by spam protection");
+    if (honeypot) {
+      // Bot: looks like success, nothing is sent
+      setStatus("success");
       return;
     }
+    // Sent faster than a person could fill the form: wait out the rest of the minimum time
+    const waitMs = 3000 - (Date.now() - openedAtRef.current);
+    if (waitMs > 0) await new Promise(resolve => setTimeout(resolve, waitMs));
+    const elapsedMs = Date.now() - openedAtRef.current;
 
     const turnstileToken = await turnstile.getToken();
     const recipient = recipients[Number(formData.recipient)];
@@ -970,15 +985,19 @@ const Contact = () => {
     };
 
     try {
-      await fetch("https://24x365days.com/api/contact", {
+      const response = await fetch("https://24x365days.com/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify(payload)
       });
+      if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text().catch(() => "")}`);
+      setStatus("success");
+      setFormData(emptyForm);
     } catch (error) {
       console.error("Failed to send contact form", error);
+      setStatus("error");
     } finally {
       turnstile.reset();
     }
@@ -1122,8 +1141,23 @@ const Contact = () => {
             ></textarea>
           </div>
           <div ref={turnstile.boxRef} className="empty:hidden flex justify-center" />
-          <button className="bg-primary text-white font-bold py-4 rounded-xl shadow-xl shadow-primary/30 hover:-translate-y-1 transition-all">
-            {site.contact.submit}
+          <div role="status" aria-live="polite" className="empty:hidden">
+            {status === "success" && (
+              <p className="flex items-start gap-3 rounded-xl border border-green-400/40 bg-green-400/10 px-4 py-3 text-green-300">
+                <CheckCircle2 className="size-5 shrink-0 mt-0.5" /> <span>{site.contact.successMessage}</span>
+              </p>
+            )}
+            {status === "error" && (
+              <p className="flex items-start gap-3 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-3 text-red-300">
+                <AlertCircle className="size-5 shrink-0 mt-0.5" /> <span>{site.contact.errorMessage}</span>
+              </p>
+            )}
+          </div>
+          <button
+            disabled={status === "sending"}
+            className="bg-primary text-white font-bold py-4 rounded-xl shadow-xl shadow-primary/30 hover:-translate-y-1 transition-all disabled:opacity-60 disabled:hover:translate-y-0 disabled:cursor-wait"
+          >
+            {status === "sending" ? site.contact.sendingLabel : site.contact.submit}
           </button>
         </form>
       </div>

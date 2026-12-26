@@ -124,6 +124,9 @@
     "phoneLabel": "Phone",
     "phonePlaceholder": "+81 ...",
     "websiteLabel": "Website",
-    "websitePlaceholder": "https://..."
+    "websitePlaceholder": "https://...",
+    "sendingLabel": "Sending...",
+    "successMessage": "Thank you! Your message has been sent.",
+    "errorMessage": "Sorry, the message could not be sent. Please try again later."
   }
 }
