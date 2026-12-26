@@ -1848,6 +1848,8 @@ export default function App() {
             <Route path="/repertoire/:id" element={<RepertoireDetail />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/page/:id" element={<CustomPage />} />
+            {/* Short address for custom pages (/lessons); the fixed routes above take precedence */}
+            <Route path="/:id" element={<CustomPage />} />
           </Routes>
         </Layout>
       </HashRouter>

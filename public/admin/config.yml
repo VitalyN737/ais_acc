@@ -222,19 +222,19 @@ collections:
   - name: "pages"
     label: "Pages (custom)"
     label_singular: "Page"
-    description: "Свои страницы из блоков. Адрес страницы: /page/ID. Чтобы она появилась в меню, добавьте в Menu пункт со ссылкой /page/ID."
+    description: "Свои страницы из блоков. Адрес страницы: /ID (например /lessons). Чтобы она появилась в меню, добавьте в Menu пункт со ссылкой /ID."
     folder: "src/content/pages"
     create: true
     slug: "{{id}}"
     format: "json"
     extension: "json"
-    summary: "{{title}}  (/page/{{id}})"
+    summary: "{{title}}  (/{{id}})"
     fields:
       - label: "ID (page address)"
         name: "id"
         widget: "string"
         pattern: ['^[a-z0-9-]+$', "Только латинские буквы в нижнем регистре, цифры и дефис, например: pedagogy"]
-        hint: "Страница будет по адресу /page/ID, например /page/pedagogy"
+        hint: "Страница будет по адресу /ID, например /lessons. Не используйте ID существующих разделов: schedule, news, profile, gallery, media, cd, books, repertoire, contact, page."
       - { label: "Title", name: "title", widget: "string" }
       - { label: "Show Title on Page", name: "showTitle", widget: "boolean", default: true }
       - { label: "Subtitle", name: "subtitle", widget: "string", required: false }
